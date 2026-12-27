@@ -1,0 +1,12 @@
+{
+  "name": "Shaya Zombie Run",
+  "short_name": "Zombie Run",
+  "description": "Free zombie squad runner shooter by Shaya Earn Network. Drag squad, shoot zombies, break crates, choose + gates and survive.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#160b08",
+  "theme_color": "#160b08",
+  "icons": [{"src":"icon.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]
+}
