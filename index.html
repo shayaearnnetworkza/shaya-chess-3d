@@ -1,207 +1,223 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Shaya Zombie Run - Free Squad Shooter Game</title>
-<meta name="description" content="Free zombie squad runner shooter by Shaya Earn Network. Drag squad, shoot zombies, break crates, choose + gates and survive.">
-<meta name="theme-color" content="#160b08">
+<title>Shaya Chess 3D - Free 3D Chess Game</title>
+<meta name="description" content="Free 3D chess game by Shaya Earn Network. Gold vs black pieces, play vs computer Easy Normal Hard, rotate board and earn coins.">
+<meta name="theme-color" content="#0a0805">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <style>
-:root{--bg:#120806;--panel:#1b1210;--line:#3a2720;--text:#fff;--muted:#c9a99a;--gold:#f5c518}
-*{margin:0;padding:0;box-sizing:border-box}body{background:radial-gradient(700px 420px at 50% 0%,#7c2d12,var(--bg) 65%);color:var(--text);font-family:system-ui,Arial,sans-serif;text-align:center;padding-bottom:84px;overflow-x:hidden}
-a{color:var(--gold);text-decoration:none}.wrap{max-width:520px;margin:auto;padding:0 12px}
+:root{--bg:#0a0805;--panel:#17120c;--line:#3a2d1a;--text:#fff;--muted:#c9b48a;--gold:#f5c518}
+*{margin:0;padding:0;box-sizing:border-box}body{background:radial-gradient(700px 420px at 50% 0%,#5c4310,var(--bg) 65%);color:var(--text);font-family:system-ui,Arial,sans-serif;text-align:center;padding-bottom:84px;overflow-x:hidden}
+a{color:var(--gold);text-decoration:none}.wrap{max-width:560px;margin:auto;padding:0 12px}
 .top{height:58px;display:flex;align-items:center;justify-content:space-between}
 .logo{font-weight:900;color:#fff;text-align:left}.logo span{color:var(--gold)}.logo small{display:block;font-size:8px;letter-spacing:2px;color:var(--muted)}
 .pill{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:7px 12px;font-size:12px;font-weight:900}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:6px 0 10px}
-.stat{background:rgba(27,18,16,.92);border:1px solid var(--line);border-radius:14px;padding:7px 2px}.stat small{color:var(--muted);font-size:9px;letter-spacing:1px}.stat b{display:block;font-size:18px}
-.levels,.shop{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
-.shop{margin:10px 0 0}.shop button{padding:12px 4px;font-size:12px;line-height:1.4;border-radius:16px}.shop b{color:var(--gold);font-size:14px}
-canvas{width:100%;max-width:496px;height:auto;border:2px solid #7c2d12;border-radius:18px;touch-action:none;box-shadow:0 0 35px rgba(255,90,0,.35);background:#2a140c}
-.controls{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:6px 0 10px}
+.stat{background:rgba(23,18,12,.92);border:1px solid var(--line);border-radius:14px;padding:8px}.stat small{color:var(--muted);font-size:10px;letter-spacing:1px}.stat b{display:block;font-size:17px}
+.levels,.controls{display:flex;gap:8px;justify-content:center;margin-bottom:10px;flex-wrap:wrap}
+#board{width:100%;height:520px;border:2px solid #8a6d1f;border-radius:18px;overflow:hidden;touch-action:none;box-shadow:0 0 35px rgba(245,197,24,.3);background:#111}
 button{background:var(--panel);color:#fff;border:1px solid var(--line);border-radius:99px;padding:11px 15px;font-weight:900;cursor:pointer}
 button.on{background:var(--gold);color:#111}.btn{display:block;background:var(--gold);color:#111;padding:14px;border-radius:99px;font-weight:900;margin-top:14px}
 .banner-box{min-height:250px;display:flex;align-items:center;justify-content:center;margin-top:14px}
-.bottom-nav{position:fixed;left:12px;right:12px;bottom:12px;background:rgba(27,18,16,.97);border:1px solid var(--line);border-radius:99px;display:grid;grid-template-columns:1fr 1fr;padding:8px}
+.bottom-nav{position:fixed;left:12px;right:12px;bottom:12px;background:rgba(23,18,12,.97);border:1px solid var(--line);border-radius:99px;display:grid;grid-template-columns:1fr 1fr;padding:8px}
 .bottom-nav a{color:var(--muted);font-size:12px;font-weight:800;padding:9px;border-radius:99px}.bottom-nav a.active{background:var(--gold);color:#111}
-.mut{color:var(--muted);font-size:13px;margin-top:8px}
+.mut{color:var(--muted);font-size:13px;margin:8px 0}
 </style></head><body>
 <div class="wrap">
 <header class="top">
-<a class="logo" href="index.html">SHAYA <span>ZOMBIE RUN</span><small>BY SHAYA EARN NETWORK</small></a>
+<a class="logo" href="index.html">SHAYA <span>CHESS 3D</span><small>BY SHAYA EARN NETWORK</small></a>
 <div class="pill">🪙 <span id="coins">0</span></div>
 </header>
 <div class="stats">
-<div class="stat"><small>STAGE</small><b id="stage">1</b></div>
-<div class="stat"><small>DISTANCE</small><b id="dist">300m</b></div>
-<div class="stat"><small>SQUAD</small><b id="squad">5</b></div>
-<div class="stat"><small>DAMAGE</small><b id="dmg">10</b></div>
+<div class="stat"><small>TURN</small><b id="turn">Gold</b></div>
+<div class="stat"><small>MOVES</small><b id="moves">0</b></div>
+<div class="stat"><small>STATUS</small><b id="status">Play</b></div>
 </div>
 <div class="levels">
 <button data-level="easy">🟢 Easy</button>
 <button data-level="normal">🟡 Normal</button>
 <button data-level="hard">🔴 Hard</button>
 </div>
-<canvas id="game" width="496" height="620"></canvas>
-<p class="mut" id="msg">Drag left/right. Squad auto-shoots. Choose blue + gates, avoid red.</p>
+<div id="board"></div>
+<p class="mut" id="msg">Tap gold piece, tap green square. Drag board to rotate camera.</p>
 <div class="controls">
-<button id="startBtn">▶ Start</button>
-<button id="restartBtn">↻ Restart</button>
+<button id="newBtn">♟️ New Game</button>
+<button id="undoBtn">↩ Undo</button>
+<button id="flipBtn">🔄 Flip</button>
 <button id="shareBtn">Share</button>
-</div>
-<div class="shop">
-<button id="reviveBtn">❤️ Revive<br><b>50 🪙</b></button>
-<button id="dmgBtn">🔫 +Damage<br><b>30 🪙</b></button>
-<button id="bombBtn">💣 Bomb<br><b>40 🪙</b></button>
 </div>
 <div class="banner-box"><div data-banner-id="CHANGE_ME"></div></div>
 <a class="btn" href="https://shayaearnnetworkza.github.io/shaya-earn-network/">Open Shaya Earn Network</a>
-<p class="mut">© 2026 Shaya Earn Network • Shaya Zombie Run</p>
+<p class="mut">© 2026 Shaya Earn Network • Shaya Chess 3D</p>
 </div>
 <nav class="bottom-nav">
-<a class="active" href="index.html">Zombie Run</a>
+<a class="active" href="index.html">Chess 3D</a>
 <a href="https://shayaearnnetworkza.github.io/shaya-earn-network/">Shaya Earn</a>
 </nav>
 <script>
-const c=document.getElementById('game'),x=c.getContext('2d'),W=496,H=620,$=id=>document.getElementById(id);
-let level=localStorage.shayaZombieLevel||'normal';
-const LEVELS={easy:{squad:8,dmg:14,zHp:0.7,zSpeed:0.8,coin:1},normal:{squad:5,dmg:10,zHp:1,zSpeed:1,coin:1},hard:{squad:5,dmg:10,zHp:1.6,zSpeed:1.35,coin:2}};
-if(!LEVELS[level])level='normal';
-let stage=1,dist=300,squad=5,dmg=10,coins=+localStorage.shayaZombieCoins||0,best=+localStorage.shayaZombieBest||1;
-let px=W/2,playing=false,over=false,win=false,frame=0,road=0;
-let bullets=[],zombies=[],crates=[],gates=[];
-function save(){$('stage').innerText=stage;$('dist').innerText=Math.max(0,Math.ceil(dist))+'m';$('squad').innerText=squad;$('dmg').innerText=dmg;$('coins').innerText=coins;localStorage.shayaZombieCoins=coins;localStorage.shayaZombieBest=best}
-function setLevels(){document.querySelectorAll('[data-level]').forEach(b=>b.classList.toggle('on',b.dataset.level===level))}
-document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{level=b.dataset.level;localStorage.shayaZombieLevel=level;setLevels();restart()});
-function restart(){
- stage=1;dist=300;squad=LEVELS[level].squad;dmg=LEVELS[level].dmg;px=W/2;
- bullets=[];zombies=[];crates=[];gates=[];playing=false;over=false;win=false;frame=0;
- $('startBtn').innerText='▶ Start';$('msg').innerText='Level '+level.toUpperCase()+'. Tap Start, drag left/right.';save();
+const $=id=>document.getElementById(id);
+let game=new Chess(),selected=null,legal=[],flipped=false,thinking=false;
+let level=localStorage.shayaChessLevel||'normal',coins=+localStorage.shayaChessCoins||0;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0a0805);scene.fog=new THREE.Fog(0x0a0805,18,34);
+const camera=new THREE.PerspectiveCamera(48,1,0.1,100);
+let angle=0,tilt=0.95,dist=13;
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.shadowMap.enabled=true;$('board').appendChild(renderer.domElement);
+function resize(){let w=$('board').clientWidth,h=520;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
+window.addEventListener('resize',resize);
+scene.add(new THREE.AmbientLight(0xffffff,0.55));
+let sun=new THREE.DirectionalLight(0xffe6a3,1.25);sun.position.set(6,12,6);sun.castShadow=true;scene.add(sun);
+let glow=new THREE.PointLight(0xf5c518,0.8,25);glow.position.set(0,6,0);scene.add(glow);
+const goldMat=new THREE.MeshStandardMaterial({color:0xd4af37,metalness:0.85,roughness:0.25});
+const blackMat=new THREE.MeshStandardMaterial({color:0x151515,metalness:0.65,roughness:0.35});
+const lightMat=new THREE.MeshStandardMaterial({color:0xe8d5a8,metalness:0.35,roughness:0.4});
+const darkMat=new THREE.MeshStandardMaterial({color:0x2b2118,metalness:0.45,roughness:0.35});
+const greenMat=new THREE.MeshBasicMaterial({color:0x22c55e,transparent:true,opacity:0.75});
+let boardGroup=new THREE.Group(),pieceGroup=new THREE.Group(),hintGroup=new THREE.Group();
+scene.add(boardGroup,pieceGroup,hintGroup);
+let base=new THREE.Mesh(new THREE.BoxGeometry(9.4,0.45,9.4),new THREE.MeshStandardMaterial({color:0x3a2a12,metalness:0.7,roughness:0.3}));
+base.position.y=-0.28;base.receiveShadow=true;boardGroup.add(base);
+const files='abcdefgh';
+function sqName(f,r){return files[f]+(r+1)}
+function sqPos(sq){let f=files.indexOf(sq[0]),r=+sq[1]-1;return{x:f-3.5,z:3.5-r,f,r}}
+for(let f=0;f<8;f++)for(let r=0;r<8;r++){
+ let sq=sqName(f,r),p=sqPos(sq);
+ let tile=new THREE.Mesh(new THREE.BoxGeometry(0.96,0.18,0.96),(f+r)%2?darkMat:lightMat);
+ tile.position.set(p.x,0,p.z);tile.receiveShadow=true;tile.userData.square=sq;boardGroup.add(tile);
 }
-function nextStage(){
- stage++;best=Math.max(best,stage);dist=300+stage*50;squad+=2;dmg+=2;
- bullets=[];zombies=[];crates=[];gates=[];playing=false;win=false;
- $('startBtn').innerText='▶ Stage '+stage;$('msg').innerText='Stage cleared! +2 squad, +2 damage. Tap Start.';save();
+function addMesh(group,geo,mat,y,x=0,z=0,rx=0,rz=0){
+ let m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.x=rx;m.rotation.z=rz;m.castShadow=true;group.add(m);return m;
 }
-function pos(e){const r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*W/r.width}}
-c.addEventListener('pointerdown',e=>px=Math.max(45,Math.min(W-45,pos(e).x)));
-c.addEventListener('pointermove',e=>{if(e.buttons||e.touches)px=Math.max(45,Math.min(W-45,pos(e).x))});
-function spawn(){
- if(frame%55===0)zombies.push({x:55+Math.random()*(W-110),y:-35,hp:Math.round((40+stage*25)*LEVELS[level].zHp*(0.7+Math.random())),max:0,r:24});
- zombies.forEach(z=>{if(!z.max)z.max=z.hp});
- if(frame%260===120)crates.push({x:70+Math.random()*(W-140),y:-55,hp:[600,900,1800][Math.floor(Math.random()*3)]/10,max:0});
- crates.forEach(k=>{if(!k.max)k.max=k.hp});
- if(frame%420===300){
-  let good=5+Math.floor(Math.random()*10),bad=3+Math.floor(Math.random()*8);
-  let flip=Math.random()<0.5;
-  gates.push({y:-70,left:flip?-bad:good,right:flip?good:-bad,done:false});
+function makePiece(type,color,sq){
+ let g=new THREE.Group(),mat=color==='w'?goldMat:blackMat,p=sqPos(sq);
+ g.position.set(p.x,0.1,p.z);g.userData.square=sq;
+ addMesh(g,new THREE.CylinderGeometry(0.34,0.4,0.16,24),mat,0.08);
+ addMesh(g,new THREE.CylinderGeometry(0.2,0.3,0.28,24),mat,0.28);
+ if(type==='p'){addMesh(g,new THREE.SphereGeometry(0.24,24,18),mat,0.62)}
+ if(type==='r'){
+  addMesh(g,new THREE.CylinderGeometry(0.3,0.26,0.55,24),mat,0.65);
+  for(let i=0;i<4;i++)addMesh(g,new THREE.BoxGeometry(0.16,0.2,0.16),mat,1.0,Math.cos(i*Math.PI/2)*0.2,Math.sin(i*Math.PI/2)*0.2);
  }
+ if(type==='n'){
+  let head=addMesh(g,new THREE.BoxGeometry(0.34,0.72,0.42),mat,0.72,0,0,0,-0.35);
+  addMesh(g,new THREE.BoxGeometry(0.42,0.24,0.3),mat,0.98,0.18,0,0,-0.5);
+  addMesh(g,new THREE.ConeGeometry(0.1,0.28,12),mat,1.12,-0.08,0.12);
+  addMesh(g,new THREE.ConeGeometry(0.1,0.28,12),mat,1.12,-0.08,-0.12);
+  if(color==='b')g.rotation.y=Math.PI;
+ }
+ if(type==='b'){
+  addMesh(g,new THREE.ConeGeometry(0.3,0.85,24),mat,0.82);
+  addMesh(g,new THREE.SphereGeometry(0.13,18,14),mat,1.32);
+ }
+ if(type==='q'){
+  addMesh(g,new THREE.CylinderGeometry(0.18,0.32,0.85,24),mat,0.82);
+  for(let i=0;i<6;i++)addMesh(g,new THREE.SphereGeometry(0.09,14,10),mat,1.32,Math.cos(i)*0.24,Math.sin(i)*0.24);
+  addMesh(g,new THREE.SphereGeometry(0.16,18,14),mat,1.42);
+ }
+ if(type==='k'){
+  addMesh(g,new THREE.CylinderGeometry(0.2,0.34,0.95,24),mat,0.88);
+  addMesh(g,new THREE.BoxGeometry(0.12,0.42,0.12),mat,1.58);
+  addMesh(g,new THREE.BoxGeometry(0.34,0.12,0.12),mat,1.62);
+ }
+ g.traverse(o=>o.userData.square=sq);
+ return g;
 }
-function hero(hx,hy,i){
- x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(hx,hy+28,18,6,0,0,Math.PI*2);x.fill();
- x.fillStyle=['#1d4ed8','#db2777','#166534','#7c2d12','#111827'][i%5];
- x.beginPath();x.roundRect(hx-13,hy-5,26,34,9);x.fill();
- x.fillStyle='#f2c29b';x.beginPath();x.arc(hx,hy-17,11,0,Math.PI*2);x.fill();
- x.fillStyle='#1f2937';x.beginPath();x.arc(hx,hy-21,11,Math.PI,0);x.fill();
- x.strokeStyle='#111';x.lineWidth=6;x.beginPath();x.moveTo(hx+8,hy+5);x.lineTo(hx+10,hy-28);x.stroke();
- x.fillStyle='#fbbf24';if(frame%8<3){x.beginPath();x.arc(hx+10,hy-32,5,0,Math.PI*2);x.fill()}
-}
-function zombie(z){
- x.fillStyle='rgba(0,0,0,.4)';x.beginPath();x.ellipse(z.x,z.y+30,22,7,0,0,Math.PI*2);x.fill();
- x.fillStyle='#3f6212';x.beginPath();x.roundRect(z.x-16,z.y-4,32,38,10);x.fill();
- x.fillStyle='#a3b18a';x.beginPath();x.arc(z.x,z.y-18,14,0,Math.PI*2);x.fill();
- x.fillStyle='#7f1d1d';x.beginPath();x.arc(z.x-5,z.y-20,3,0,Math.PI*2);x.arc(z.x+6,z.y-20,3,0,Math.PI*2);x.fill();
- x.strokeStyle='#84cc16';x.lineWidth=7;x.beginPath();x.moveTo(z.x-14,z.y+8);x.lineTo(z.x-28,z.y+24);x.moveTo(z.x+14,z.y+8);x.lineTo(z.x+28,z.y+24);x.stroke();
- x.fillStyle='#111';x.fillRect(z.x-24,z.y-42,48,7);x.fillStyle='#22c55e';x.fillRect(z.x-24,z.y-42,48*Math.max(0,z.hp/z.max),7);
- x.fillStyle='#fff';x.font='900 13px Arial';x.textAlign='center';x.fillText(Math.ceil(z.hp*10),z.x,z.y-47);
-}
-function draw(){
- let sky=x.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#fb923c');sky.addColorStop(.35,'#7c2d12');sky.addColorStop(1,'#1c0f0a');
- x.fillStyle=sky;x.fillRect(0,0,W,H);
- x.fillStyle='#fde68a';x.beginPath();x.arc(390,78,34,0,Math.PI*2);x.fill();
- x.fillStyle='rgba(30,20,25,.9)';
- [0,55,115,360,420].forEach((bx,i)=>x.fillRect(bx,55+(i%3)*25,52,210));
- x.fillStyle='#292524';x.beginPath();x.moveTo(105,H);x.lineTo(185,210);x.lineTo(311,210);x.lineTo(391,H);x.closePath();x.fill();
- x.strokeStyle='#f5c518';x.lineWidth=5;x.setLineDash([28,24]);x.lineDashOffset=-road;
- x.beginPath();x.moveTo(248,215);x.lineTo(248,H);x.stroke();x.setLineDash([]);
- x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=4;
- x.beginPath();x.moveTo(185,210);x.lineTo(105,H);x.moveTo(311,210);x.lineTo(391,H);x.stroke();
- for(const g of gates){
-  [[28,g.left],[W/2+8,g.right]].forEach(([gx,val])=>{
-   x.fillStyle=val>=0?'rgba(14,165,233,.72)':'rgba(220,38,38,.72)';
-   x.strokeStyle=val>=0?'#38bdf8':'#f87171';x.lineWidth=4;x.shadowColor=x.strokeStyle;x.shadowBlur=16;
-   x.beginPath();x.roundRect(gx,g.y,W/2-36,78,12);x.fill();x.stroke();x.shadowBlur=0;
-   x.fillStyle='#fff';x.font='900 34px Arial';x.textAlign='center';x.fillText((val>=0?'+':'')+val,gx+(W/2-36)/2,g.y+50);
-  });
- }
- for(const k of crates){
-  x.fillStyle='#92400e';x.strokeStyle='#f59e0b';x.lineWidth=3;
-  x.beginPath();x.roundRect(k.x-34,k.y-30,68,60,8);x.fill();x.stroke();
-  x.strokeStyle='#451a03';x.beginPath();x.moveTo(k.x-34,k.y-30);x.lineTo(k.x+34,k.y+30);x.moveTo(k.x+34,k.y-30);x.lineTo(k.x-34,k.y+30);x.stroke();
-  x.fillStyle='#fff';x.font='900 20px Arial';x.textAlign='center';x.fillText(Math.ceil(k.hp*10),k.x,k.y+7);
- }
- zombies.forEach(zombie);
- x.fillStyle='#fde68a';
- bullets.forEach(b=>{x.beginPath();x.arc(b.x,b.y,4,0,Math.PI*2);x.fill()});
- let show=Math.min(squad,15);
- for(let i=0;i<show;i++){
-  let row=Math.floor(i/5),col=i%5;
-  hero(px+(col-2)*34,H-105+row*42,i);
- }
- x.fillStyle='#fff';x.font='900 18px Arial';x.textAlign='center';x.fillText('x'+squad,px,H-128);
- if(over||win){
-  x.fillStyle='rgba(0,0,0,.72)';x.fillRect(0,0,W,H);
-  x.fillStyle='#f5c518';x.font='900 40px Arial';x.fillText(win?'STAGE CLEAR!':'GAME OVER',W/2,H/2-15);
-  x.fillStyle='#fff';x.font='700 19px Arial';x.fillText(win?'Tap Start for next stage':'Revive 50 🪙 or Restart',W/2,H/2+24);
- }
-}
-function update(){
- if(!playing||over||win)return;
- frame++;road+=6;dist-=0.14;
- if(dist<=0){win=true;playing=false;coins+=50*LEVELS[level].coin;$('msg').innerText='Stage clear! +50 🪙';save();setTimeout(nextStage,900);return}
- spawn();
- if(frame%11===0){
-  let shots=Math.min(squad,10);
-  for(let i=0;i<shots;i++)bullets.push({x:px+((i%5)-2)*34+10,y:H-140+Math.floor(i/5)*42});
- }
- bullets.forEach(b=>b.y-=13);
- for(const b of bullets){
-  for(const z of zombies)if(Math.abs(b.x-z.x)<26&&Math.abs(b.y-z.y)<34){z.hp-=dmg;b.hit=true;break}
-  if(!b.hit)for(const k of crates)if(Math.abs(b.x-k.x)<36&&Math.abs(b.y-k.y)<34){k.hp-=dmg;b.hit=true;break}
- }
- bullets=bullets.filter(b=>!b.hit&&b.y>-20);
- zombies.forEach(z=>z.y+=2.1*LEVELS[level].zSpeed);
- zombies=zombies.filter(z=>{
-  if(z.hp<=0){coins+=5*LEVELS[level].coin;return false}
-  if(z.y>H-125&&Math.abs(z.x-px)<75){squad-=2;z.hp=0;$('msg').innerText='Zombie hit squad! -2';if(squad<=0){squad=0;over=true;playing=false}save();return false}
-  return z.y<H+50;
+function drawPieces(){
+ while(pieceGroup.children.length)pieceGroup.remove(pieceGroup.children[0]);
+ while(hintGroup.children.length)hintGroup.remove(hintGroup.children[0]);
+ game.board().forEach((row,r)=>row.forEach((pc,f)=>{
+  if(pc)pieceGroup.add(makePiece(pc.type,pc.color,sqName(f,7-r)));
+ }));
+ legal.forEach(m=>{
+  let p=sqPos(m.to);
+  let hint=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.32,0.06,24),greenMat);
+  hint.position.set(p.x,0.16,p.z);hint.userData.square=m.to;hintGroup.add(hint);
  });
- crates=crates.filter(k=>{
-  k.y+=2.4;
-  if(k.hp<=0){dmg+=3;squad+=1;coins+=20;$('msg').innerText='Crate opened! +1 squad, +3 damage';save();return false}
-  return k.y<H+60;
- });
- gates.forEach(g=>{
-  g.y+=2.6;
-  if(!g.done&&g.y+78>=H-125){
-   g.done=true;let val=px<W/2?g.left:g.right;squad+=val;
-   $('msg').innerText='Gate '+(val>=0?'+':'')+val+' squad';
-   if(squad<=0){squad=0;over=true;playing=false}
-   save();
+ $('turn').innerText=game.turn()==='w'?'Gold':'Black';
+ $('moves').innerText=game.history().length;
+ $('coins').innerText=coins;localStorage.shayaChessCoins=coins;
+ $('status').innerText=game.in_checkmate()?'Checkmate':game.in_check()?'Check':game.in_draw()?'Draw':'Play';
+}
+const values={p:100,n:320,b:330,r:500,q:900,k:20000};
+function evaluate(){
+ if(game.in_checkmate())return game.turn()==='w'?99999:-99999;
+ let s=0;game.board().flat().forEach(pc=>{if(pc)s+=(pc.color==='b'?values[pc.type]:-values[pc.type])});return s;
+}
+function minimax(depth){
+ if(depth===0||game.game_over())return evaluate();
+ let moves=game.moves({verbose:true}),best=game.turn()==='b'?-Infinity:Infinity;
+ for(const m of moves){game.move(m);let v=minimax(depth-1);game.undo();best=game.turn()==='b'?Math.max(best,v):Math.min(best,v)}
+ return best;
+}
+function aiMove(){
+ if(game.game_over())return;thinking=true;$('msg').innerText='Black thinking...';
+ setTimeout(()=>{
+  let moves=game.moves({verbose:true});if(!moves.length){thinking=false;return}
+  let move;
+  if(level==='easy')move=moves[Math.floor(Math.random()*moves.length)];
+  else if(level==='normal'){
+   moves.sort((a,b)=>((b.captured?values[b.captured]:0)+Math.random()*80)-((a.captured?values[a.captured]:0)+Math.random()*80));
+   move=moves[0];
+  }else{
+   let best=-Infinity;
+   for(const m of moves){game.move(m);let v=minimax(1);game.undo();if(v>best){best=v;move=m}}
   }
- });
- gates=gates.filter(g=>g.y<H+90);
- save();
+  let done=game.move(move);thinking=false;
+  $('msg').innerText='Black played '+done.san+(game.in_checkmate()?'. Checkmate!':game.in_check()?'. Check!':'');
+  drawPieces();
+ },450);
 }
-function loop(){update();draw();requestAnimationFrame(loop)}
-$('startBtn').onclick=()=>{if(over){restart()}playing=!playing;$('startBtn').innerText=playing?'⏸ Pause':'▶ Start'};
-$('restartBtn').onclick=restart;
-function spend(cost){if(coins<cost){$('msg').innerText='Not enough coins. Need '+cost+' 🪙';return false}coins-=cost;save();return true}
-$('reviveBtn').onclick=()=>{if(!over){$('msg').innerText='Revive only after Game Over.';return}if(!spend(50))return;squad=5;zombies=[];over=false;playing=true;$('startBtn').innerText='⏸ Pause';$('msg').innerText='Revived with 5 squad!';save()};
-$('dmgBtn').onclick=()=>{if(!spend(30))return;dmg+=5;$('msg').innerText='+5 damage. Now '+dmg;save()};
-$('bombBtn').onclick=()=>{if(!spend(40))return;coins+=zombies.length*2;zombies=[];$('msg').innerText='💣 Bomb cleared all zombies!';save()};
-$('shareBtn').onclick=async()=>{const d={title:'Shaya Zombie Run',text:'Play Shaya Zombie Run free',url:location.href};if(navigator.share){try{await navigator.share(d)}catch(e){}}else{await navigator.clipboard.writeText(location.href);$('msg').innerText='Link copied.'}};
+function tapSquare(sq){
+ if(thinking||game.turn()!=='w'||game.game_over())return;
+ if(selected){
+  let move=legal.find(m=>m.to===sq);
+  if(move){
+   let done=game.move({from:selected,to:sq,promotion:'q'});
+   selected=null;legal=[];
+   if(done.captured)coins+=10;
+   if(game.in_checkmate())coins+=100;
+   $('msg').innerText='You played '+done.san+(done.captured?' +10 🪙':'');
+   drawPieces();aiMove();return;
+  }
+ }
+ let pc=game.get(sq);
+ if(pc&&pc.color==='w'){selected=sq;legal=game.moves({square:sq,verbose:true});$('msg').innerText='Selected '+sq.toUpperCase()+'. Tap green square.'}
+ else{selected=null;legal=[]}
+ drawPieces();
+}
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+let downX=0,downY=0,dragging=false,lastX=0,lastY=0,moved=0;
+renderer.domElement.addEventListener('pointerdown',e=>{downX=lastX=e.clientX;downY=lastY=e.clientY;dragging=true;moved=0});
+renderer.domElement.addEventListener('pointermove',e=>{
+ if(!dragging)return;
+ let dx=e.clientX-lastX,dy=e.clientY-lastY;moved+=Math.abs(dx)+Math.abs(dy);
+ if(moved>12){angle-=dx*0.008;tilt=Math.max(0.45,Math.min(1.25,tilt+dy*0.004))}
+ lastX=e.clientX;lastY=e.clientY;
+});
+renderer.domElement.addEventListener('pointerup',e=>{
+ dragging=false;if(moved>14)return;
+ let r=renderer.domElement.getBoundingClientRect();
+ mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;
+ ray.setFromCamera(mouse,camera);
+ let hits=ray.intersectObjects([hintGroup,pieceGroup,boardGroup],true);
+ if(hits.length&&hits[0].object.userData.square)tapSquare(hits[0].object.userData.square);
+});
+function setLevels(){document.querySelectorAll('[data-level]').forEach(b=>b.classList.toggle('on',b.dataset.level===level))}
+document.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{level=b.dataset.level;localStorage.shayaChessLevel=level;setLevels();newGame()});
+function newGame(){game=new Chess();selected=null;legal=[];thinking=false;$('msg').innerText='New game. Level '+level.toUpperCase()+'. Tap gold piece.';drawPieces()}
+$('newBtn').onclick=newGame;
+$('undoBtn').onclick=()=>{if(thinking)return;game.undo();game.undo();selected=null;legal=[];$('msg').innerText='Undo done.';drawPieces()};
+$('flipBtn').onclick=()=>{flipped=!flipped;angle+=Math.PI};
+$('shareBtn').onclick=async()=>{const d={title:'Shaya Chess 3D',text:'Play Shaya Chess 3D free',url:location.href};if(navigator.share){try{await navigator.share(d)}catch(e){}}else{await navigator.clipboard.writeText(location.href);$('msg').innerText='Link copied.'}};
+function animate(){
+ requestAnimationFrame(animate);
+ camera.position.set(Math.sin(angle)*dist*Math.sin(tilt),Math.cos(tilt)*dist+3,Math.cos(angle)*dist*Math.sin(tilt));
+ camera.lookAt(0,0,0);renderer.render(scene,camera);
+}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
-setLevels();restart();loop();
+setLevels();resize();drawPieces();animate();
 </script>
 <!-- PASTE ONCLICKA SCRIPT HERE -->
 </body></html>
